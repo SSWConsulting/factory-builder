@@ -6,8 +6,8 @@ import unittest
 
 from gates import gate_rows
 from integrity import check, digest, manifest_for, LIVING
-from scaffold import ROOT, PHASE_GUIDES, phase_contracts, render
-from test_compact_phases import inputs, without_decision_classes
+from scaffold import ROOT, PHASE_GUIDES, phase_contracts, pre_decision_guide, render
+from test_compact_phases import inputs
 from update_operations import apply, prepare
 
 
@@ -34,7 +34,7 @@ class SpecChallengeTests(unittest.TestCase):
         self.assertLess(guide.index('## Challenge acceptance'),guide.index('1. Read the accepted brief'))
         start=guide.index('## Challenge acceptance before decomposition\n')
         end=guide.index('1. Read the accepted brief',start)
-        self.assertEqual(without_decision_classes(guide[:start]+guide[end:]),self.prior)
+        self.assertEqual(pre_decision_guide(guide[:start]+guide[end:]),self.prior)
         baseline=json.loads((ROOT/'scripts/fixtures/pre_compact_phase_hashes.json').read_text())
         self.assertEqual(digest(self.prior),baseline['templates']['plan'])
         manifest=json.loads(files['manifest.json'])

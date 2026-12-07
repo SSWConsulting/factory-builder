@@ -14,7 +14,8 @@ from gates import policy_controls, initial_table, requirements, gate_rows, ROW, 
 from integrity import check, digest, safe_path, strict_json
 from operations import controls, operations, DELIVERY_POLICY
 from recipes import refresh_proposal, INTAKE_FIELDS, VIDEO_FIELDS, video_design, video_triggers
-from scaffold import validate, ROOT, phase_skill, RETURN, legacy_phase_template, phase_contracts, PHASE_GUIDES, REVIEW_ROUTE
+from scaffold import validate, ROOT, phase_skill, RETURN, legacy_phase_template, phase_contracts, PHASE_GUIDES, REVIEW_ROUTE, supported_guides, supported_skills
+from research import PHASES
 from assumptions import refresh as refresh_assumptions
 from backup_advisory import inspect_backup_directory
 
@@ -566,20 +567,23 @@ def compact_phase_plan(root, original, replacement):
     research=strict_json(original['research.json'].decode('utf-8-sig'))
     legacy=phase_contracts(research,legacy=True)
     compact=phase_contracts(research)
-    for name,wanted in compact.items():
+    for phase in PHASES:
+        name=f'.claude/skills/factory-{phase}/SKILL.md';wanted=compact[name]
         original[name]=(root/name).read_bytes()
         current=digest(original[name])
-        if current not in (digest(wanted),digest(legacy[name])):
+        # Supported generated entrypoints (current or pristine pre-v1.48) are preserved; legacy ones are replaced.
+        supported={digest(text) for text in supported_skills(wanted,phase)}
+        if current not in supported|{digest(legacy[name])}:
             raise ValueError('Customized or unsupported phase skill preserved; compact migration requires exact supported generated contracts: '+name)
-        replacement[name]=original[name] if current==digest(wanted) else wanted.encode('utf-8')
+        replacement[name]=original[name] if current in supported else wanted.encode('utf-8')
     for name in PHASE_GUIDES.values():
         path=root/name
         original[name]=path.read_bytes() if path.exists() else None
-        wanted=(ROOT/'assets/templates'/name).read_bytes()
-        if review_enabled and name in (PHASE_GUIDES['verify'],PHASE_GUIDES['release']):wanted+=REVIEW_ROUTE.encode()
-        if original[name] is not None and digest(original[name])!=digest(wanted):
+        template=(ROOT/'assets/templates'/name).read_text(encoding='utf-8')
+        if review_enabled and name in (PHASE_GUIDES['verify'],PHASE_GUIDES['release']):template+=REVIEW_ROUTE
+        if original[name] is not None and digest(original[name]) not in {digest(text) for text in supported_guides(template)}:
             raise ValueError('Customized or unsupported phase guide preserved: '+name)
-        replacement[name]=original[name] if original[name] is not None else wanted
+        replacement[name]=original[name] if original[name] is not None else template.encode('utf-8')
 
 
 def review_runtime_plan(root, original, replacement, opted_in):
@@ -614,13 +618,16 @@ def review_workflow_plan(root, original, replacement, before, config):
     skills=phase_contracts(research)
     for phase in ('verify','release'):
         skill=f'.claude/skills/factory-{phase}/SKILL.md';original[skill]=(root/skill).read_bytes()
-        if digest(original[skill])!=digest(skills[skill]):raise ValueError('Customized or legacy review phase entrypoint preserved; review compact-phase adoption first')
+        if digest(original[skill]) not in {digest(text) for text in supported_skills(skills[skill],phase)}:
+            raise ValueError('Customized or legacy review phase entrypoint preserved; review compact-phase adoption first')
         guide=PHASE_GUIDES[phase];path=root/guide;current=path.read_bytes() if path.is_file() else None
-        wanted=(ROOT/'assets/templates'/guide).read_text(encoding='utf-8')
-        if current is None or digest(current) not in (digest(wanted),digest(wanted+REVIEW_ROUTE)):
+        # Compare normalized digests (BOM/CRLF-insensitive); append routing to the supported guide present.
+        unrouted={digest(text):text for text in supported_guides((ROOT/'assets/templates'/guide).read_text(encoding='utf-8'))}
+        routed={digest(text+REVIEW_ROUTE) for text in unrouted.values()}
+        if current is None or digest(current) not in unrouted.keys()|routed:
             raise ValueError('Customized or missing review phase guide preserved; review its routing separately')
         original[guide]=current
-        if digest(current)==digest(wanted):replacement[guide]=(wanted+REVIEW_ROUTE).encode()
+        if digest(current) in unrouted:replacement[guide]=(unrouted[digest(current)]+REVIEW_ROUTE).encode()
     name='review-guide.md';path=root/name;current=path.read_bytes() if path.is_file() else None
     wanted=(ROOT/'assets/procedures/review-guide.md').read_bytes();original[name]=current
     if current is not None and digest(current)!=digest(wanted):raise ValueError('Customized review guide preserved; reconcile it separately')

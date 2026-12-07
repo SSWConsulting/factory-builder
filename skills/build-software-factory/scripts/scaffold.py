@@ -165,23 +165,57 @@ COMPACT_MARKER = '<!-- phase-compact:v1 -->'
 COMPACT_FOOTER = ('See [policy](../../../policy.md) and [boundaries](../../../boundaries.md). '
                   'Paths in the detailed guide are factory-root-relative. Record helpers do not enforce every prose requirement.')
 PHASE_GUIDES = {phase:'phase-'+phase+'-guide.md' for phase in PHASES}
+DECISION_HEADING='## Judgement calls and authority gates\n'
+DECISION_ANCHOR='judgement-calls-and-authority-gates'
+
+
+def decision_route(phase):
+    """The compact entrypoint line that routes to the additive decision-class guide section."""
+    return (f"Decide judgement calls and stop at authority gates using the guide's [decision rules]"
+            f"(../../../{PHASE_GUIDES[phase]}#{DECISION_ANCHOR}).\n")
+
+
+def pre_decision_guide(text):
+    """The reviewed pre-v1.48 bytes of a generated guide: the additive decision section removed."""
+    if DECISION_HEADING not in text:return text
+    start=text.index(DECISION_HEADING);end=text.index('## Exit\n',start)
+    return text[:start]+text[end:]
+
+
+def pre_decision_skill(text, phase):
+    """The reviewed pre-v1.48 compact entrypoint: the additive decision route removed."""
+    return text.replace(decision_route(phase),'',1)
+
+
+def supported_guides(text):
+    """Generated guide texts that migrations accept and preserve: current and pristine pre-v1.48."""
+    return (text,pre_decision_guide(text))
+
+
+def supported_skills(text, phase):
+    """Generated compact entrypoints that migrations accept and preserve: current and pristine pre-v1.48."""
+    return (text,pre_decision_skill(text,phase))
+
+
 REVIEW_ROUTE='\n## Opted-in supplied review records\nRead [review-guide.md](review-guide.md) before collecting or consuming Q1. Required review claims must cover the exact final subject and artifact; optional rows remain WAIVED.\n'
+
+
+# Frozen guide bytes behind each reviewed legacy identity; new guidance must not
+# silently redefine a previously reviewed migration source.
+LEGACY_GUIDE_FIXTURES={
+    'verify':'pre_latency_verify_guide.txt',          # before the latency example
+    'plan':'pre_spec_challenge_plan_guide.txt',       # before spec-challenge guidance
+    'build':'pre_ui_build_guide.txt',                 # before UI verification guidance
+    'intake':'pre_decision_classes_intake_guide.txt', # before decision-class guidance
+    'release':'pre_decision_classes_release_guide.txt',
+    'learn':'pre_decision_classes_learn_guide.txt',
+}
 
 
 def legacy_phase_template(phase):
     """Reconstruct the reviewed detailed template for compatibility, not adoption."""
     template=(ROOT/'assets/templates'/f'.claude/skills/factory-{phase}/SKILL.md').read_text(encoding='utf-8')
-    guide=(ROOT/'assets/templates'/PHASE_GUIDES[phase]).read_text(encoding='utf-8')
-    if phase=='verify':
-        # Freeze the supported legacy identity; new guide examples must not
-        # silently redefine a previously reviewed migration source.
-        guide=(ROOT/'scripts/fixtures/pre_latency_verify_guide.txt').read_text(encoding='utf-8')
-    elif phase=='plan':
-        # Preserve the reviewed legacy identity when adding spec-challenge guidance.
-        guide=(ROOT/'scripts/fixtures/pre_spec_challenge_plan_guide.txt').read_text(encoding='utf-8')
-    elif phase=='build':
-        # Preserve the reviewed legacy migration identity as current guidance evolves.
-        guide=(ROOT/'scripts/fixtures/pre_ui_build_guide.txt').read_text(encoding='utf-8')
+    guide=(ROOT/'scripts/fixtures'/LEGACY_GUIDE_FIXTURES[phase]).read_text(encoding='utf-8')
     return '---'+template.split('---',2)[1]+'---\n\n'+guide
 
 

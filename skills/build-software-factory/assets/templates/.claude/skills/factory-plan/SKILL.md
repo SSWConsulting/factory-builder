@@ -11,4 +11,5 @@ description: Perform the Plan phase of this project's local software factory usi
 2. Define owned tasks, dependencies, allowed paths and shared budgets. Map applicable G1/G2 and post-action checks, preserving optional waivers. Before changing shared contracts, follow the guide's [impact tracing](../../../phase-plan-guide.md#trace-changed-shared-contracts); use its risk-fitted test-design and dashboard procedures when relevant. Plan missing tests at real project paths.
 For enabled videos, map current triggers using the guide.
 3. Exit with a dependency-valid plan, mapped criteria, feasible budgets and explicit approval points. Planning launches nothing; scoped evidence is distinct from whole-project readiness.
+Decide judgement calls and stop at authority gates using the guide's [decision rules](../../../phase-plan-guide.md#judgement-calls-and-authority-gates).
 4. Return: status, input/output revision, artifacts, checks actually run, blockers and risks, next owner/action. A template, plan or config proves nothing ran.

@@ -13,7 +13,7 @@ import unittest
 from integrity import check, digest, manifest_for
 from operations import operations
 from research import PHASES
-from scaffold import ROOT, RETURN, COMPACT_FOOTER, PHASE_GUIDES, legacy_phase_template, phase_contracts, phase_skill, render
+from scaffold import ROOT, RETURN, COMPACT_FOOTER, PHASE_GUIDES, legacy_phase_template, phase_contracts, phase_skill, pre_decision_guide, render
 from update_operations import apply, prepare
 
 
@@ -55,7 +55,8 @@ class CompactGenerationTests(unittest.TestCase):
         self.assertEqual(digest(files['.claude/skills/factory-run/SKILL.md']),baseline['run_skill'])
         self.assertEqual(set(phase_contracts(research)),{f'.claude/skills/factory-{phase}/SKILL.md' for phase in PHASES})
         for phase,name in PHASE_GUIDES.items():
-            prior=files[name]
+            # Decision-class guidance is additive in every phase guide.
+            prior=pre_decision_guide(files[name])
             if phase=='verify':
                 # The reviewed latency example is additive; retain the original
                 # baseline digest to prove all earlier guidance survives exactly.

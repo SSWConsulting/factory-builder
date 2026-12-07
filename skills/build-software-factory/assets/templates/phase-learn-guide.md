@@ -23,5 +23,8 @@ report the incomplete scope, preserve the failure, and rerun the applicable chec
 after repair before claiming the whole scope passed. A smaller smoke count does not
 prove the full suite or a production check passed.
 
+## Judgement calls and authority gates
+Decide in-scope judgement calls and continue: scope splits, which criteria the factory can prove before merge versus hand to a named owner, check design, and records that only another run mode produces. Record each with its reason under a **Decisions** heading in the task's handoff copy and, when a pull request is opened, in its body. A judgement call never marks a check PASSED, WAIVED or NOT APPLICABLE, makes a required row optional, or widens authority, budget or data boundary. Stop only at authority gates: spend beyond the agreed limits, merge, approve, ready, deploy, publish or label changes, the data boundary, the kill switch, waiving a required check, or anything policy.md does not already authorize. Finish the work within authority, then report the smallest decision needed. Behave the same interactive and unattended; a next prompt or slash command is not an answer. The installed builder's `references/decision-classes.md` gives examples.
+
 ## Exit
 A reviewed improvement proposal. No policy, permission, provider or production change is made here.

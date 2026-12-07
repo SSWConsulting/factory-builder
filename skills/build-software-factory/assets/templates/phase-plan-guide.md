@@ -52,6 +52,9 @@ In the task's plan or handoff, record the old and intended behavior, producer/co
 
 Assign required changes to an owner and allowed paths, link their acceptance IDs, and include the affected existing tests alongside new tests in the planned G1/G2 evidence and any project test map. Reuse the project's map format and commands; a search result or mapped path is not evidence that a test ran. A change with no shared-contract impact needs no extra inventory.
 
+## Judgement calls and authority gates
+Decide in-scope judgement calls and continue: scope splits, which criteria the factory can prove before merge versus hand to a named owner, check design, and records that only another run mode produces. Record each with its reason under a **Decisions** heading in the task's handoff copy and, when a pull request is opened, in its body. A judgement call never marks a check PASSED, WAIVED or NOT APPLICABLE, makes a required row optional, or widens authority, budget or data boundary. Stop only at authority gates: spend beyond the agreed limits, merge, approve, ready, deploy, publish or label changes, the data boundary, the kill switch, waiving a required check, or anything policy.md does not already authorize. Finish the work within authority, then report the smallest decision needed. Behave the same interactive and unattended; a next prompt or slash command is not an answer. The installed builder's `references/decision-classes.md` gives examples.
+
 ## Exit
 For incremental work against existing acceptance, the installed builder's incremental-workflow.md describes preview-first task and scoped-record work. A scoped verdict is separate from whole-project readiness. New criteria require separately reviewed synchronized contract changes; do not silently add them.
 

@@ -182,6 +182,9 @@ def legacy_phase_template(phase):
     elif phase=='build':
         # Preserve the reviewed legacy migration identity as current guidance evolves.
         guide=(ROOT/'scripts/fixtures/pre_ui_build_guide.txt').read_text(encoding='utf-8')
+    elif phase in ('intake','release','learn'):
+        # Preserve the reviewed legacy identity when adding decision-class guidance.
+        guide=(ROOT/'scripts/fixtures'/f'pre_decision_classes_{phase}_guide.txt').read_text(encoding='utf-8')
     return '---'+template.split('---',2)[1]+'---\n\n'+guide
 
 

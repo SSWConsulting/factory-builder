@@ -15,5 +15,8 @@ For UI changes, follow [running-app UI verification](ui-verification.md): record
 5. Before any retry or fallback, inspect the run's terminal state, logs, expected artifact and branch/commit outcome. Retry only with a new hypothesis, within the same task budget, with no concurrent writers. Record worker/run provenance and remaining uncertainty in the approved external task-specific handoff copy.
 6. ci/README.md and ci/job.example.py are adoption proposals: adapt them only within CI-integration scope, with a pinned builder helper outside the change checkout, keeping tested S separate from storage E.
 
+## Judgement calls and authority gates
+Decide in-scope judgement calls and continue: scope splits, which criteria the factory can prove before merge versus hand to a named owner, check design, and records that only another run mode produces. Record each with its reason under a **Decisions** heading in the task's handoff copy and, when a pull request is opened, in its body. A judgement call never marks a check PASSED, WAIVED or NOT APPLICABLE, makes a required row optional, or widens authority, budget or data boundary. Stop only at authority gates: spend beyond the agreed limits, merge, approve, ready, deploy, publish or label changes, the data boundary, the kill switch, waiving a required check, or anything policy.md does not already authorize. Finish the work within authority, then report the smallest decision needed. Behave the same interactive and unattended; a next prompt or slash command is not an answer. The installed builder's `references/decision-classes.md` gives examples.
+
 ## Exit
 A reviewable change and a handoff with the exact revision and evidence.

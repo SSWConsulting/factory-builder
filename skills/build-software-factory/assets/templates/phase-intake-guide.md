@@ -18,5 +18,8 @@
 9. Done videos: if enabled, ask whether triggers are pre_merge_preview (V2), post_g3_release (V1) or both; omission keeps release-only V1. Choose composition, voice, branding, captions and delivery scope from done-video-recipe.md.
 10. Put proposed operational answers in approved scratch, preview the builder's update_operations.py, review the complete config/policy/manifest diff and apply only that plan. Broader brief or acceptance changes need their own reviewed diff.
 
+## Judgement calls and authority gates
+Decide in-scope judgement calls and continue: scope splits, which criteria the factory can prove before merge versus hand to a named owner, check design, and records that only another run mode produces. Record each with its reason under a **Decisions** heading in the task's handoff copy and, when a pull request is opened, in its body. A judgement call never marks a check PASSED, WAIVED or NOT APPLICABLE, makes a required row optional, or widens authority, budget or data boundary. Stop only at authority gates: spend beyond the agreed limits, merge, approve, ready, deploy, publish or label changes, the data boundary, the kill switch, waiving a required check, or anything policy.md does not already authorize. Finish the work within authority, then report the smallest decision needed. Behave the same interactive and unattended; a next prompt or slash command is not an answer. The installed builder's `references/decision-classes.md` gives examples.
+
 ## Exit
 A confirmed brief, measurable criteria and explicit unresolved decisions — or a BLOCKED handoff for diagnosis.

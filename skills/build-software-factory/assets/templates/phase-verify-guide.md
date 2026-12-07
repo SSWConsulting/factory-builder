@@ -151,6 +151,9 @@ Prefer read-only checks with approved smoke actors for authenticated behavior. C
 11. When video is enabled and not waived: plan V2 only for pre_merge_preview and V1 only for post_g3_release, with separate subjects. Prepare a script-first shot list from done-video-recipe.md with genuine app interactions, fixture disclosures, composition, branding, captions and playback QA (Remotion optional). Record the chosen voice, tool and delivery; approval comes immediately before narration unless the current prompt already asked for it.
 12. Carry unresolved assumption labels, provenance and blockers into the handoff.
 
+## Judgement calls and authority gates
+Decide in-scope judgement calls and continue: scope splits, which criteria the factory can prove before merge versus hand to a named owner, check design, and records that only another run mode produces. Record each with its reason under a **Decisions** heading in the task's handoff copy and, when a pull request is opened, in its body. A judgement call never marks a check PASSED, WAIVED or NOT APPLICABLE, makes a required row optional, or widens authority, budget or data boundary. Stop only at authority gates: spend beyond the agreed limits, merge, approve, ready, deploy, publish or label changes, the data boundary, the kill switch, waiving a required check, or anything policy.md does not already authorize. Finish the work within authority, then report the smallest decision needed. Behave the same interactive and unattended; a next prompt or slash command is not an answer. The installed builder's `references/decision-classes.md` gives examples.
+
 ## Exit
 When using the installed incremental-workflow.md, report explicitly selected scope and excluded rows. Scoped eligibility is not whole-project readiness or release authority; obtain fresh evidence for a new subject.
 

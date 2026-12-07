@@ -21,9 +21,17 @@ existing records already bound. Examples:
 
 Choose the option most consistent with the brief, acceptance and policy. Record
 each decision with its reason, and the alternative not taken where useful, under a
-**Decisions** heading in the task's handoff copy, then continue. When a pull
-request is opened, its body repeats the Decisions list so a reviewer sees every
-call the run made. A decision does not need a question first.
+**Decisions** heading, then continue. A decision does not need a question first.
+
+Where the heading goes:
+
+- Plan, Build, Verify and Release: the task's handoff copy (the copied
+  worker-handoff.md outside the factory).
+- Intake, which runs before any task handoff exists, and Learn, which has no task:
+  the phase's returned handoff. Plan copies Intake's decisions into each affected
+  task's handoff.
+- Pull request: whoever opens it repeats the carried Decisions list in its body,
+  so a reviewer sees every call the run made.
 
 A judgement call never:
 
@@ -48,7 +56,12 @@ policy.md says:
 - crossing the data boundary, credentials, provisioning or permission changes;
 - the kill switch or a paused intake;
 - waiving or re-scoping a required check, or any other action that policy.md and
-  recorded standing authority do not already cover.
+  recorded standing authority do not already cover;
+- every other stop condition in policy.md, such as unresolved required evidence or
+  the requested outcome;
+- every approval or owner question a phase guide names explicitly, for example
+  Intake's done-video trigger choice, Plan's high-risk critic verdicts for the
+  decision owner, and approval immediately before narration.
 
 Stopping at an authority gate means not taking that action. Complete and record
 the work the phase can do within authority, then report BLOCKED with the single

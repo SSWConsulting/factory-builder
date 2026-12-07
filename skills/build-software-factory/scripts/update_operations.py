@@ -14,7 +14,7 @@ from gates import policy_controls, initial_table, requirements, gate_rows, ROW, 
 from integrity import check, digest, safe_path, strict_json
 from operations import controls, operations, DELIVERY_POLICY
 from recipes import refresh_proposal, INTAKE_FIELDS, VIDEO_FIELDS, video_design, video_triggers
-from scaffold import validate, ROOT, phase_skill, RETURN, legacy_phase_template, phase_contracts, PHASE_GUIDES, REVIEW_ROUTE
+from scaffold import validate, ROOT, phase_skill, RETURN, legacy_phase_template, phase_contracts, PHASE_GUIDES, REVIEW_ROUTE, pre_decision_guide, pre_decision_skill
 from assumptions import refresh as refresh_assumptions
 from backup_advisory import inspect_backup_directory
 
@@ -569,16 +569,20 @@ def compact_phase_plan(root, original, replacement):
     for name,wanted in compact.items():
         original[name]=(root/name).read_bytes()
         current=digest(original[name])
-        if current not in (digest(wanted),digest(legacy[name])):
+        # Pristine pre-v1.48 compact entrypoints (without the decision route) stay supported and preserved.
+        supported=(digest(wanted),digest(pre_decision_skill(wanted,name.split('/')[2][len('factory-'):])))
+        if current not in supported+(digest(legacy[name]),):
             raise ValueError('Customized or unsupported phase skill preserved; compact migration requires exact supported generated contracts: '+name)
-        replacement[name]=original[name] if current==digest(wanted) else wanted.encode('utf-8')
+        replacement[name]=original[name] if current in supported else wanted.encode('utf-8')
     for name in PHASE_GUIDES.values():
         path=root/name
         original[name]=path.read_bytes() if path.exists() else None
-        wanted=(ROOT/'assets/templates'/name).read_bytes()
-        if review_enabled and name in (PHASE_GUIDES['verify'],PHASE_GUIDES['release']):wanted+=REVIEW_ROUTE.encode()
-        if original[name] is not None and digest(original[name])!=digest(wanted):
+        wanted=(ROOT/'assets/templates'/name).read_text(encoding='utf-8')
+        if review_enabled and name in (PHASE_GUIDES['verify'],PHASE_GUIDES['release']):wanted+=REVIEW_ROUTE
+        # Pristine pre-v1.48 guides (without the additive decision section) stay supported and preserved.
+        if original[name] is not None and digest(original[name]) not in (digest(wanted),digest(pre_decision_guide(wanted))):
             raise ValueError('Customized or unsupported phase guide preserved: '+name)
+        wanted=wanted.encode('utf-8')
         replacement[name]=original[name] if original[name] is not None else wanted
 
 
@@ -614,13 +618,17 @@ def review_workflow_plan(root, original, replacement, before, config):
     skills=phase_contracts(research)
     for phase in ('verify','release'):
         skill=f'.claude/skills/factory-{phase}/SKILL.md';original[skill]=(root/skill).read_bytes()
-        if digest(original[skill])!=digest(skills[skill]):raise ValueError('Customized or legacy review phase entrypoint preserved; review compact-phase adoption first')
+        if digest(original[skill]) not in (digest(skills[skill]),digest(pre_decision_skill(skills[skill],phase))):
+            raise ValueError('Customized or legacy review phase entrypoint preserved; review compact-phase adoption first')
         guide=PHASE_GUIDES[phase];path=root/guide;current=path.read_bytes() if path.is_file() else None
-        wanted=(ROOT/'assets/templates'/guide).read_text(encoding='utf-8')
-        if current is None or digest(current) not in (digest(wanted),digest(wanted+REVIEW_ROUTE)):
+        current_template=(ROOT/'assets/templates'/guide).read_text(encoding='utf-8')
+        # A pristine pre-v1.48 guide keeps its own bytes; review routing is appended to whichever is present.
+        bases=(current_template,pre_decision_guide(current_template))
+        if current is None or digest(current) not in {digest(base+suffix) for base in bases for suffix in ('',REVIEW_ROUTE)}:
             raise ValueError('Customized or missing review phase guide preserved; review its routing separately')
         original[guide]=current
-        if digest(current)==digest(wanted):replacement[guide]=(wanted+REVIEW_ROUTE).encode()
+        for base in bases:
+            if digest(current)==digest(base):replacement[guide]=(base+REVIEW_ROUTE).encode()
     name='review-guide.md';path=root/name;current=path.read_bytes() if path.is_file() else None
     wanted=(ROOT/'assets/procedures/review-guide.md').read_bytes();original[name]=current
     if current is not None and digest(current)!=digest(wanted):raise ValueError('Customized review guide preserved; reconcile it separately')

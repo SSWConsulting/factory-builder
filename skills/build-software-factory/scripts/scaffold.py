@@ -165,6 +165,27 @@ COMPACT_MARKER = '<!-- phase-compact:v1 -->'
 COMPACT_FOOTER = ('See [policy](../../../policy.md) and [boundaries](../../../boundaries.md). '
                   'Paths in the detailed guide are factory-root-relative. Record helpers do not enforce every prose requirement.')
 PHASE_GUIDES = {phase:'phase-'+phase+'-guide.md' for phase in PHASES}
+DECISION_HEADING='## Judgement calls and authority gates\n'
+
+
+def decision_route(phase):
+    """The compact entrypoint line that routes to the additive decision-class guide section."""
+    return (f"Decide judgement calls and stop at authority gates using the guide's [decision rules]"
+            f"(../../../{PHASE_GUIDES[phase]}#judgement-calls-and-authority-gates).\n")
+
+
+def pre_decision_guide(text):
+    """The reviewed pre-v1.48 bytes of a generated guide: the additive decision section removed."""
+    if DECISION_HEADING not in text:return text
+    start=text.index(DECISION_HEADING);end=text.index('## Exit\n',start)
+    return text[:start]+text[end:]
+
+
+def pre_decision_skill(text, phase):
+    """The reviewed pre-v1.48 compact entrypoint: the additive decision route removed."""
+    return text.replace(decision_route(phase),'',1)
+
+
 REVIEW_ROUTE='\n## Opted-in supplied review records\nRead [review-guide.md](review-guide.md) before collecting or consuming Q1. Required review claims must cover the exact final subject and artifact; optional rows remain WAIVED.\n'
 
 

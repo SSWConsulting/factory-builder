@@ -11,4 +11,5 @@ description: Perform the Build phase of this project's local software factory us
 2. Work within allowed paths/actions and implement owned tests. For seed, fixture or multi-actor changes, apply the guide's environment/actor prerequisites before selecting a verification path. Preserve meaningful assertions; unavailable required setup blocks the check. Follow its CI procedure only for authorized CI work. Run authorized, still-required G1/G2 checks, retaining optional waivers and failed history.
 
 3. Exit with a reviewable change, exact tested subject, durable evidence references and unresolved prerequisites. Confirm terminal state and a new hypothesis before any retry or fallback.
+Decide judgement calls and stop at authority gates using the guide's [decision rules](../../../phase-build-guide.md#judgement-calls-and-authority-gates).
 4. Return: status, input/output revision, artifacts, checks actually run, blockers and risks, next owner/action. A template, plan or config proves nothing ran.

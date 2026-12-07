@@ -37,7 +37,10 @@ detailed phase generation reconstructed from the retained guides and the capture
 research, or the exact compact generation. It compares normalized contract hashes,
 not arbitrary text similarity. Custom, older unsupported, missing, research-drifted
 or addendum-modified phase skills are refused; do not strip custom instructions to
-force acceptance. Existing custom phase guides are also refused. Required shared
+force acceptance. Existing custom phase guides are also refused. Pristine guides and
+compact entrypoints generated before v1.48 (without the judgement-call section and
+its route) remain supported: compact and review-workflow adoption preserve their
+bytes instead of upgrading them. Required shared
 support guides must already exist; missing support needs separate reviewed adoption.
 
 The reviewed plan adds the six complete guides when absent, registers their hashes,
